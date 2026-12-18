@@ -89,4 +89,6 @@ The pages use the same sign-in as the other home apps (`lib/signin.js`),
 for the administrator only: user name `admin` with the WebMail admin
 password, checked by WebMail. If WebMail can't be reached, a password used
 here within the last 30 days still works. Without `WEBMAIL_URL`, Network
-asks for its own admin password on first visit.
+asks for its own admin password on first visit. Sign-ins are kept in `/data/sessions.json`
+(only a SHA-256 of each session id), so restarting or updating Network
+doesn't sign you out.

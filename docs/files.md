@@ -14,7 +14,7 @@ commented throughout.
 | `app/lib/store.js` | `network.json`: the names and the activity list; looking up a host name. |
 | `app/lib/mdns.js` | The multicast DNS responder that answers for the .local names. |
 | `app/lib/proxy.js` | The port-80 server that passes each visit on to the right app (WebSockets too), and the "is it answering?" check. |
-| `app/lib/signin.js` | Sign-in with the WebMail admin password (shared with the other home apps), with a 30-day offline fallback and its own password when there's no WebMail. |
+| `app/lib/signin.js` | Sign-in with the WebMail admin password (shared with the other home apps), with a 30-day offline fallback and its own password when there's no WebMail. Sign-ins are kept across restarts in `sessions.json` (hashed ids only). |
 | `app/lib/views.js` | The HTML of every page. |
 | `app/lib/icons.js` | The shared "Classic Live" icon set and app logos. |
 | `app/public/classic.css` | The shared "Classic Live" theme. |
