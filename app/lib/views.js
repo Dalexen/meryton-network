@@ -30,6 +30,7 @@ function page(title, body) {
 </head>
 <body>
 ${body}
+<script src="/dialog.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>`;
