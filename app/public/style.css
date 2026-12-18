@@ -1,0 +1,27 @@
+/* ===========================================================================
+   style.css — Network's own additions (codename Meryton) to the shared
+   Classic Live theme (classic.css). Names start with "mn-".
+   =========================================================================== */
+
+/* Forms that are just one button sit in line with other buttons. */
+.mn-inline { display: inline; }
+.mn-grow { width: 100%; }
+.mn-list { margin: 4px 0; padding-left: 20px; line-height: 1.6; }
+
+/* A tick or cross with a few words. */
+.mn-status { display: inline-flex; align-items: center; gap: 4px; margin-right: 12px; white-space: nowrap; }
+.mn-status.ok { color: var(--cl-ok); }
+.mn-status.bad { color: var(--cl-bad); }
+.mn-summary { margin: 6px 0 2px; }
+
+/* The names table: the address can be edited in place. */
+.mn-names td { vertical-align: middle; }
+.mn-edit { display: flex; gap: 6px; align-items: center; }
+.mn-edit .cl-input { flex: 1; min-width: 160px; }
+.mn-edit .mn-note, .mn-row .mn-note { flex: 0 1 160px; min-width: 100px; }
+
+/* Adding a name: "[photos].local goes to [http://...] [note] Add". */
+.mn-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.mn-name-field { display: inline-flex; align-items: center; gap: 2px; }
+.mn-name-field .cl-input { width: 130px; }
+.mn-grow-input { flex: 1; min-width: 200px; }

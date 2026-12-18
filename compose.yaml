@@ -1,0 +1,22 @@
+# =============================================================================
+# Network (codename Meryton) with Docker Compose.
+#   docker compose up -d      then open http://<this server>:8092
+# Port 80 on this server must be free (move any other web server first).
+# =============================================================================
+services:
+  meryton:
+    build: .
+    container_name: meryton-network
+    restart: unless-stopped
+    # The host's network: needed for port 80 and to hear .local name lookups.
+    network_mode: host
+    environment:
+      TZ: UTC
+      # The names to start with (name=address, comma-separated); change them on the pages later.
+      NAMES: "nas=http://127.0.0.1:8080"
+      # Where any other name, or this server's bare address, goes:
+      DEFAULT_TARGET: http://127.0.0.1:8000
+      # Sign in with WebMail's admin password (leave empty for a password just for Network):
+      WEBMAIL_URL: ""
+    volumes:
+      - ./data:/data
