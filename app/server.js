@@ -34,6 +34,14 @@ const { html, send, redirect } = util;
 const auth = signin.create({
   appName: config.APP_NAME, cookie: 'mn_session', dataDir: config.DATA_DIR, webmailUrl: config.WEBMAIL_URL, accountsUrl: config.ACCOUNTS_URL, appId: 'network', adminOnly: true,
   page: (title, inner) => views.signinPage(title, inner),
+  // The first-use screens when Network runs on its own (see lib/signin.js).
+  welcome: {
+    about: 'Give your home apps easy names like webmail.local, and block ads for every device on the network.',
+    next: [
+      { href: '/', label: 'Names (.local)', text: 'add a name for each app' },
+      { href: '/adblock', label: 'Ad blocking', text: 'turn on ad blocking and choose lists' },
+    ],
+  },
 });
 
 const PUBLIC = path.join(__dirname, 'public');

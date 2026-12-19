@@ -67,8 +67,10 @@ most). The administrator can add, change and remove names; changes apply
 at once. An address must be `http://<server>[:port]` and can't point back
 at the proxy itself.
 
-The list is kept in `/data/network.json`. On the very first start it's
-filled from the `NAMES` setting.
+The list is kept in `/data/network.json`. At every start, each name in the
+`NAMES` setting that isn't on the list yet is added (noted "From the NAMES
+setting"), so a name can be added from the app's settings without signing
+in. Names already on the list are left as they are.
 
 ## Ad blocking
 

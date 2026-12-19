@@ -63,7 +63,7 @@ As environment variables, all optional:
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `NAMES` | (none) | The names to start with: `name=address,name=address`. Used on the first start only; after that the pages manage them. |
+| `NAMES` | (none) | Names to have: `name=address,name=address`. At every start, any of them not on the list yet is added; the pages manage the rest. To remove one for good, take it out of this setting too. |
 | `DEFAULT_TARGET` | `http://127.0.0.1:8000` | Where any other name, or the bare address, goes. |
 | `LAN_IP` | found by itself | This server's home-network address, announced for every name. |
 | `PROXY_PORT` | `80` | Where the names are answered. |
@@ -79,6 +79,21 @@ As environment variables, all optional:
 
 - [docs/how-it-works.md](docs/how-it-works.md): .local names, passing visits on, ad blocking and signing in.
 - [docs/files.md](docs/files.md): a guide to every file.
+
+## The other home apps
+
+**On its own.** Without `ACCOUNTS_URL` or `WEBMAIL_URL`, Network needs
+nothing else: the first visit shows a welcome screen that says what it
+does, and offers two ways to start: choose a password for its
+administrator (then a short list of where to start), or type the address of
+your Accounts app to sign in with home accounts.
+
+**With Accounts.** People added in Accounts with a one-time password choose
+their own password right on Network's sign-in page, at their first sign-in.
+
+Network shares the "Classic Live" look and the home accounts with [Pemberley WebMail](https://github.com/Dalexen/pemberley-webmail), [Gracechurch Accounts](https://github.com/Dalexen/gracechurch-accounts), [Netherfield NetBoot](https://github.com/Dalexen/netherfield-netboot), [Rosings Arcade](https://github.com/Dalexen/rosings-arcade), [Longbourn Podcasts](https://github.com/Dalexen/longbourn-podcasts), [Lambton Wiki](https://github.com/Dalexen/lambton-wiki), [Hunsford Backups](https://github.com/Dalexen/hunsford-backups) and [Kympton Virtual Machines](https://github.com/Dalexen/kympton-vms).
+Your own apps can sign people in with the same accounts through the
+[Accounts API](https://github.com/Dalexen/gracechurch-accounts-api).
 
 ## License
 

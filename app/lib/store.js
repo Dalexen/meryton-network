@@ -3,6 +3,8 @@
 // store.js — Network's list of names, in /data/network.json:
 //   { names: [{ name: "webmail", target: "http://192.168.12.147:8085", note: "" }], log: [...] }
 // "webmail" is answered as webmail.local. Written safely (temp file, then rename).
+// Names in the NAMES setting are added when missing, at every start; to take
+// one away for good, remove it from the setting as well as from the list.
 // ============================================================================
 const fs = require('fs');
 const path = require('path');
@@ -17,7 +19,8 @@ function fromSetting() {
     .filter(([n, t]) => n && t).map(([name, target]) => ({ name: name.toLowerCase().replace(/\.local$/, ''), target, note: '' }));
 }
 
-// Load once; on the very first start, take the names from the NAMES setting.
+// Load once. Names in the NAMES setting that aren't on the list yet are
+// added at every start (so a name can be added from the app's settings).
 function load() {
   if (state) return state;
   try {
@@ -25,9 +28,14 @@ function load() {
     state.names = Array.isArray(state.names) ? state.names : [];
     state.log = Array.isArray(state.log) ? state.log : [];
   } catch {
-    state = { names: fromSetting(), log: [] };
-    save();
+    state = { names: [], log: [] };
   }
+  const added = fromSetting().filter((n) => !state.names.some((x) => x.name === n.name));
+  for (const n of added) {
+    state.names.push({ ...n, note: 'From the NAMES setting' });
+    state.log.unshift({ at: new Date().toISOString(), text: `Added ${n.name}.local \u2192 ${n.target} (from the NAMES setting)` });
+  }
+  save();
   return state;
 }
 function save() {
