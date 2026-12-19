@@ -64,8 +64,24 @@ addresses.
 `http://network.local` (or `http://<server>:8092`) lists each name, where
 it goes, and whether that app answers (a quick `HEAD /`, 4 seconds at
 most). The administrator can add, change and remove names; changes apply
-at once. An address must be `http://<server>[:port]` and can't point back
-at the proxy itself.
+at once. An address must be `http://<server>[:port]` or
+`https://<server>[:port]` and can't point back at the proxy itself.
+
+How a visit is passed on:
+
+- The app gets the browser's request unchanged, with `Host: <name>.local`,
+  plus `X-Forwarded-For`, `X-Forwarded-Host` and `X-Forwarded-Proto`.
+  Live connections (WebSockets) are passed through byte for byte.
+- **As its own address** (the checkbox, or the `OWN_ADDRESS` setting): the
+  app gets `Host: <its server>:<port>` instead. For apps that refuse names
+  they don't know (Nextcloud's "trusted domains") or send every visit back
+  to their own address (WordPress). Links such apps write into their pages
+  may still point at their address; that works too.
+- An `https://` app is reached over https. Home apps make their own
+  certificates, so the certificate isn't checked; the visit stays on the
+  home network.
+- A redirect to the app's own address (or to the name with the app's port)
+  comes back as `http://<name>.local/…`, so the visit stays on the name.
 
 The list is kept in `/data/network.json`. At every start, each name in the
 `NAMES` setting that isn't on the list yet is added (noted "From the NAMES

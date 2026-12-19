@@ -19,6 +19,7 @@
 .mn-edit { display: flex; gap: 6px; align-items: center; }
 .mn-edit .cl-input { flex: 1; min-width: 160px; }
 .mn-edit .mn-note, .mn-row .mn-note { flex: 0 1 160px; min-width: 100px; }
+.mn-own { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 
 /* Adding a name: "[photos].local goes to [http://...] [note] Add". */
 .mn-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }

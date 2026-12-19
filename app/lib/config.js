@@ -27,6 +27,9 @@ module.exports = {
   // The names to set up on first start: name=address, separated by commas.
   // After that they're managed on the app's pages.
   NAMES: env('NAMES', ''),
+  // Names whose app only answers to its own address (WordPress, Nextcloud, …):
+  // visits are passed on as if typed as the app's address. Comma-separated.
+  OWN_ADDRESS: env('OWN_ADDRESS', ''),
   // The ad blocker (Pi-hole) to check on the status page: its DNS server and admin page.
   ADBLOCK_DNS: env('ADBLOCK_DNS', ''),
   ADBLOCK_ADMIN: env('ADBLOCK_ADMIN', ''),

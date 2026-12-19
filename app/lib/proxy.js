@@ -8,12 +8,19 @@
 // address (for example http://192.168.12.147:8085), then passes the answer
 // back. Live connections (WebSockets) are passed through too.
 //
+// Apps that only answer to their own address (WordPress, Nextcloud) get the
+// visit as if it were typed as that address ("own" on the name). Apps on
+// https (with their own, unsigned certificate) are reached over https.
+// Redirects to the app's own address come back as the .local name.
+//
 // Requests for any other name, or for the bare address (http://192.168.12.220),
 // go to DEFAULT_TARGET: the server's own dashboard, which moved to another
 // port so that this can have port 80. network.local is this app's own pages.
 // ============================================================================
 const http = require('http');
+const https = require('https');
 const net = require('net');
+const tls = require('tls');
 const config = require('./config');
 const store = require('./store');
 const util = require('./util');
@@ -28,9 +35,15 @@ function route(host) {
   try { return { url: new URL(entry ? entry.target : config.DEFAULT_TARGET), entry }; } catch { return { url: new URL(config.DEFAULT_TARGET), entry: null }; }
 }
 
-// The headers to send on: the browser's own, plus who really asked.
-function forwardHeaders(req, { keepUpgrade = false } = {}) {
+// http or https, and the port, for an app's address.
+const client = (url) => (url.protocol === 'https:' ? https : http);
+const portOf = (url) => Number(url.port || (url.protocol === 'https:' ? 443 : 80));
+
+// The headers to send on: the browser's own, plus who really asked. With
+// host, the app is told it was asked for as that (its own address).
+function forwardHeaders(req, { keepUpgrade = false, host = null } = {}) {
   const h = { ...req.headers };
+  if (host) h.host = host;
   if (!keepUpgrade) { delete h.connection; delete h['keep-alive']; delete h['proxy-connection']; }
   const ip = util.clientIp(req);
   h['x-forwarded-for'] = h['x-forwarded-for'] ? `${h['x-forwarded-for']}, ${ip}` : ip;
@@ -56,10 +69,13 @@ function forward(req, res, selfHandler) {
   if (r.self) return selfHandler(req, res);
   state.served++;
   const { url } = r;
-  const up = http.request({
-    host: url.hostname, port: url.port || 80, method: req.method, path: req.url, headers: forwardHeaders(req), timeout: 60e3,
+  const up = client(url).request({
+    host: url.hostname, port: portOf(url), method: req.method, path: req.url, timeout: 60e3,
+    headers: forwardHeaders(req, { host: r.entry && r.entry.own ? url.host : null }),
+    // Home apps on https use certificates they made themselves.
+    rejectUnauthorized: false,
   }, (ur) => {
-    res.writeHead(ur.statusCode, passHeaders(ur.rawHeaders));
+    res.writeHead(ur.statusCode, passHeaders(ur.rawHeaders, r));
     ur.pipe(res);
   });
   up.on('timeout', () => up.destroy(new Error('timeout')));
@@ -72,11 +88,25 @@ function forward(req, res, selfHandler) {
 // The app's answer headers, as Node's flat list [name, value, name, value, …]
 // (which keeps repeated ones such as several Set-Cookie lines), minus the
 // ones that only describe the connection between the app and us.
+// A redirect to the app's own address (or to the name with the app's port)
+// goes to the .local name instead, so the visit stays on it.
 const HOP = new Set(['connection', 'keep-alive', 'proxy-connection', 'upgrade']);
-function passHeaders(raw) {
+function passHeaders(raw, r) {
   const out = [];
-  for (let i = 0; i < raw.length; i += 2) if (!HOP.has(String(raw[i]).toLowerCase())) out.push(raw[i], raw[i + 1]);
+  for (let i = 0; i < raw.length; i += 2) {
+    const k = String(raw[i]).toLowerCase();
+    if (HOP.has(k)) continue;
+    out.push(raw[i], k === 'location' ? localLocation(String(raw[i + 1]), r) : raw[i + 1]);
+  }
   return out;
+}
+function localLocation(value, r) {
+  if (!r || !r.entry) return value;
+  let u;
+  try { u = new URL(value); } catch { return value; }   // a relative address: fine as it is
+  const name = `${r.entry.name}.local`;
+  if (u.origin === r.url.origin || u.hostname.toLowerCase() === name) return `http://${name}${u.pathname}${u.search}${u.hash}`;
+  return value;
 }
 
 // Pass a WebSocket (or other "Upgrade") connection through, byte for byte.
@@ -84,15 +114,18 @@ function upgrade(req, socket, head) {
   const r = route(req.headers.host);
   if (r.self) { socket.destroy(); return; }
   const { url } = r;
-  const up = net.connect(Number(url.port || 80), url.hostname, () => {
-    const h = forwardHeaders(req, { keepUpgrade: true });
+  const connected = () => {
+    const h = forwardHeaders(req, { keepUpgrade: true, host: r.entry && r.entry.own ? url.host : null });
     let text = `${req.method} ${req.url} HTTP/1.1\r\n`;
     for (const [k, v] of Object.entries(h)) for (const one of [].concat(v)) text += `${k}: ${one}\r\n`;
     up.write(text + '\r\n');
     if (head && head.length) up.write(head);
     up.pipe(socket);
     socket.pipe(up);
-  });
+  };
+  const up = url.protocol === 'https:'
+    ? tls.connect({ host: url.hostname, port: portOf(url), rejectUnauthorized: false, servername: net.isIP(url.hostname) ? undefined : url.hostname }, connected)
+    : net.connect(portOf(url), url.hostname, connected);
   const close = () => { up.destroy(); socket.destroy(); };
   up.on('error', close);
   socket.on('error', close);
@@ -133,7 +166,7 @@ function check(target) {
   return new Promise((resolve) => {
     let url;
     try { url = new URL(target); } catch { resolve(false); return; }
-    const req = http.request({ host: url.hostname, port: url.port || 80, method: 'HEAD', path: '/', timeout: 4000 }, (res) => { res.resume(); resolve(true); });
+    const req = client(url).request({ host: url.hostname, port: portOf(url), method: 'HEAD', path: '/', timeout: 4000, rejectUnauthorized: false }, (res) => { res.resume(); resolve(true); });
     req.on('timeout', () => req.destroy());
     req.on('error', () => resolve(false));
     req.end();

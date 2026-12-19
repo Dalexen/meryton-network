@@ -63,7 +63,7 @@ const DONE = {
 function cleanTarget(t) {
   let u;
   try { u = new URL(String(t || '').trim()); } catch { return null; }
-  if (u.protocol !== 'http:' || u.username || u.password || (u.pathname !== '/' && u.pathname !== '') || u.search || u.hash) return null;
+  if ((u.protocol !== 'http:' && u.protocol !== 'https:') || u.username || u.password || (u.pathname !== '/' && u.pathname !== '') || u.search || u.hash) return null;
   // Not this app's own port 80 (that would go round in circles).
   if (['127.0.0.1', 'localhost', mdns.state.ip].includes(u.hostname) && Number(u.port || 80) === config.PROXY_PORT) return null;
   return u.origin;
@@ -118,7 +118,7 @@ async function routes(req, res, url) {
     if (!util.isLocalName(name)) return again('Use lower-case letters, digits and dashes, such as "photos".');
     if (name === 'network' || store.names().some((n) => n.name === name)) return again(`${name}.local is already in use.`);
     if (!target) return again('Enter the app\u2019s address as http://<server>:<port>, such as http://192.168.12.220:8080.');
-    store.update((s) => { s.names.push({ name, target, note: String(form.note || '').slice(0, 80) }); });
+    store.update((s) => { s.names.push({ name, target, note: String(form.note || '').slice(0, 80), own: form.own === 'on' }); });
     store.event(`Added ${name}.local \u2192 ${target}`);
     mdns.announce();
     return redirect(res, '/?done=added');
@@ -136,7 +136,7 @@ async function routes(req, res, url) {
     }
     const target = cleanTarget(form.target);
     if (!target) return html(res, views.errorPage({ csrf, title: 'Couldn\u2019t save', message: 'Enter the app\u2019s address as http://<server>:<port>.' }), 400);
-    store.update(() => { n.target = target; n.note = String(form.note || '').slice(0, 80); });
+    store.update(() => { n.target = target; n.note = String(form.note || '').slice(0, 80); n.own = form.own === 'on'; });
     store.event(`${n.name}.local now goes to ${target}`);
     return redirect(res, '/?done=saved');
   }

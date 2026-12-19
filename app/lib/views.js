@@ -80,7 +80,8 @@ function namesPage({ csrf, names, up, admin, ip, mdns, proxy, flashMsg, flashKin
         <input type="hidden" name="csrf" value="${esc(csrf)}">
         <input class="cl-input" name="target" value="${esc(n.target)}" aria-label="Address of ${esc(n.name)}" required>
         <input class="cl-input mn-note" name="note" value="${esc(n.note || '')}" placeholder="Note" aria-label="Note">
-        <button class="cl-btn cl-btn-small" type="submit">Save</button></form>` : `<span class="cl-code">${esc(n.target)}</span>`}</td>
+        <label class="cl-small mn-own" title="For apps that only answer to their own address, such as WordPress or Nextcloud"><input type="checkbox" name="own"${n.own ? ' checked' : ''}> As its own address</label>
+        <button class="cl-btn cl-btn-small" type="submit">Save</button></form>` : `<span class="cl-code">${esc(n.target)}</span>${n.own ? ' <span class="cl-small cl-muted">(as its own address)</span>' : ''}`}</td>
     <td class="nowrap">${status(up[i], 'Answering', 'Not answering')}</td>
     <td class="actions">${admin ? `<form method="post" action="/names/${i}/remove" class="mn-inline" data-confirm="Remove ${esc(n.name)}.local?"><input type="hidden" name="csrf" value="${esc(csrf)}"><button class="cl-btn cl-btn-small cl-btn-danger" type="submit">Remove</button></form>` : ''}</td>
   </tr>`).join('');
@@ -107,9 +108,10 @@ ${admin ? `<div class="cl-box">
       <span>goes to</span>
       <input class="cl-input mn-grow-input" name="target" placeholder="http://192.168.12.220:8080" required>
       <input class="cl-input mn-note" name="note" placeholder="Note (optional)">
+      <label class="cl-small mn-own"><input type="checkbox" name="own"> As its own address</label>
       <button class="cl-btn cl-btn-primary" type="submit">Add</button>
     </form>
-    <p class="cl-small cl-muted">Lower-case letters, digits and dashes. The address is where the app really is: <span class="cl-code">http://</span> plus its server and port.</p>
+    <p class="cl-small cl-muted">Lower-case letters, digits and dashes. The address is where the app really is: <span class="cl-code">http://</span> (or <span class="cl-code">https://</span>) plus its server and port. Tick <b>As its own address</b> for an app that refuses other names or sends you straight back to its address, such as WordPress or Nextcloud: visits reach it as if you had typed its address.</p>
   </div>
 </div>` : '<p class="cl-small cl-muted">Only the administrator can change names.</p>'}
 <div class="cl-box">

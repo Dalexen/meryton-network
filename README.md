@@ -64,6 +64,7 @@ As environment variables, all optional:
 | Variable | Default | What it does |
 | --- | --- | --- |
 | `NAMES` | (none) | Names to have: `name=address,name=address`. At every start, any of them not on the list yet is added; the pages manage the rest. To remove one for good, take it out of this setting too. |
+| `OWN_ADDRESS` | (none) | Names whose app only answers to its own address, such as WordPress or Nextcloud: `wordpress,nextcloud`. Visits reach the app as if its address had been typed. Also a checkbox on each name. |
 | `DEFAULT_TARGET` | `http://127.0.0.1:8000` | Where any other name, or the bare address, goes. |
 | `LAN_IP` | found by itself | This server's home-network address, announced for every name. |
 | `PROXY_PORT` | `80` | Where the names are answered. |
