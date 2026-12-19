@@ -32,7 +32,7 @@ const { html, send, redirect } = util;
 
 // Only the administrator uses these pages.
 const auth = signin.create({
-  appName: config.APP_NAME, cookie: 'mn_session', dataDir: config.DATA_DIR, webmailUrl: config.WEBMAIL_URL, adminOnly: true,
+  appName: config.APP_NAME, cookie: 'mn_session', dataDir: config.DATA_DIR, webmailUrl: config.WEBMAIL_URL, accountsUrl: config.ACCOUNTS_URL, appId: 'network', adminOnly: true,
   page: (title, inner) => views.signinPage(title, inner),
 });
 

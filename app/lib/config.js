@@ -17,6 +17,7 @@ module.exports = {
   DATA_DIR: env('DATA_DIR', '/data'),                      // the list of names
   ALLOW_PUBLIC: env('ALLOW_PUBLIC', 'false') === 'true',   // false: only home-network and VPN addresses may connect
   WEBMAIL_URL: env('WEBMAIL_URL', ''),                     // WebMail's address, for signing in with WebMail (empty = own admin password)
+  ACCOUNTS_URL: env('ACCOUNTS_URL', ''),                    // the Accounts app's address, for signing in with home accounts (checked before WEBMAIL_URL)
   // This server's address on the home network, announced for every name.
   // Empty = found by itself (the first 192.168.x.x, 10.x.x.x or 172.16–31.x.x address).
   LAN_IP: env('LAN_IP', ''),

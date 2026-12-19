@@ -48,6 +48,15 @@ send to everyone on the network.
 - Android resolves `.local` names from Android 12 on; older versions don't.
 - Each app still answers on its own address and port too.
 
+## Home accounts
+
+With the [Accounts](https://github.com/Dalexen/gracechurch-accounts) app, set `ACCOUNTS_URL` to its
+address (for example `http://192.168.1.20:8094`) and press **Allow** next to Network on
+Accounts' Apps page. People then sign in with their home account, and Accounts decides who
+may use Network (administrators only). Network keeps a scrambled copy of the list, so
+sign-ins keep working while Accounts is off. Without `ACCOUNTS_URL`, Network works as
+described above.
+
 ## Settings
 
 As environment variables, all optional:
@@ -60,6 +69,7 @@ As environment variables, all optional:
 | `PROXY_PORT` | `80` | Where the names are answered. |
 | `WEB_PORT` | `8092` | This app's own pages (also at `http://network.local`). |
 | `DATA_DIR` | `/data` | The list of names and remembered sign-ins. |
+| `ACCOUNTS_URL` | (none) | The Accounts app's address, to sign in with home accounts (checked before `WEBMAIL_URL`). |
 | `WEBMAIL_URL` | (none) | WebMail's address, to sign in with the WebMail admin password. |
 | `ADBLOCK_DNS` | (none) | The ad blocker's address, checked on the Ad blocking page. |
 | `ADBLOCK_ADMIN` | (none) | A link to the ad blocker's own admin page. |
