@@ -11,7 +11,8 @@
 // Apps that only answer to their own address (WordPress, Nextcloud) get the
 // visit as if it were typed as that address ("own" on the name). Apps on
 // https (with their own, unsigned certificate) are reached over https.
-// Redirects to the app's own address come back as the .local name.
+// Redirects to the app's own address come back as the .local name. An
+// address with a start page (http://…:8800/admin/) sends the bare name there.
 //
 // Requests for any other name, or for the bare address (http://192.168.12.220),
 // go to DEFAULT_TARGET: the server's own dashboard, which moved to another
@@ -69,6 +70,11 @@ function forward(req, res, selfHandler) {
   if (r.self) return selfHandler(req, res);
   state.served++;
   const { url } = r;
+  if (r.entry && url.pathname !== '/' && req.url === '/' && (req.method === 'GET' || req.method === 'HEAD')) {
+    res.writeHead(302, { Location: url.pathname, 'Cache-Control': 'no-store' });
+    res.end();
+    return undefined;
+  }
   const up = client(url).request({
     host: url.hostname, port: portOf(url), method: req.method, path: req.url, timeout: 60e3,
     headers: forwardHeaders(req, { host: r.entry && r.entry.own ? url.host : null }),
@@ -166,7 +172,7 @@ function check(target) {
   return new Promise((resolve) => {
     let url;
     try { url = new URL(target); } catch { resolve(false); return; }
-    const req = client(url).request({ host: url.hostname, port: portOf(url), method: 'HEAD', path: '/', timeout: 4000, rejectUnauthorized: false }, (res) => { res.resume(); resolve(true); });
+    const req = client(url).request({ host: url.hostname, port: portOf(url), method: 'HEAD', path: url.pathname || '/', timeout: 4000, rejectUnauthorized: false }, (res) => { res.resume(); resolve(true); });
     req.on('timeout', () => req.destroy());
     req.on('error', () => resolve(false));
     req.end();

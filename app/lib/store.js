@@ -5,6 +5,8 @@
 // "webmail" is answered as webmail.local. Written safely (temp file, then rename).
 // Names in the NAMES setting are added when missing, at every start; to take
 // one away for good, remove it from the setting as well as from the list.
+// A name from the setting whose address changes in the setting follows it
+// ("setting" remembers the address the setting last gave).
 // "own": pass visits on with the app's own address (see OWN_ADDRESS).
 // ============================================================================
 const fs = require('fs');
@@ -37,9 +39,19 @@ function load() {
   } catch {
     state = { names: [], log: [] };
   }
-  const added = fromSetting().filter((n) => !state.names.some((x) => x.name === n.name));
+  const wanted = fromSetting();
+  for (const n of wanted) {
+    const x = state.names.find((y) => y.name === n.name);
+    const fromIt = x && (x.setting !== undefined || x.note === 'From the NAMES setting');
+    if (fromIt && (x.setting || x.target) !== n.target) {
+      state.log.unshift({ at: new Date().toISOString(), text: `${n.name}.local now goes to ${n.target} (from the NAMES setting)` });
+      x.target = n.target;
+    }
+    if (fromIt) x.setting = n.target;
+  }
+  const added = wanted.filter((n) => !state.names.some((x) => x.name === n.name));
   for (const n of added) {
-    state.names.push({ ...n, note: 'From the NAMES setting' });
+    state.names.push({ ...n, note: 'From the NAMES setting', setting: n.target });
     state.log.unshift({ at: new Date().toISOString(), text: `Added ${n.name}.local \u2192 ${n.target} (from the NAMES setting)` });
   }
   const own = ownSetting();

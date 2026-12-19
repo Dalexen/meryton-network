@@ -111,7 +111,7 @@ ${admin ? `<div class="cl-box">
       <label class="cl-small mn-own"><input type="checkbox" name="own"> As its own address</label>
       <button class="cl-btn cl-btn-primary" type="submit">Add</button>
     </form>
-    <p class="cl-small cl-muted">Lower-case letters, digits and dashes. The address is where the app really is: <span class="cl-code">http://</span> (or <span class="cl-code">https://</span>) plus its server and port. Tick <b>As its own address</b> for an app that refuses other names or sends you straight back to its address, such as WordPress or Nextcloud: visits reach it as if you had typed its address.</p>
+    <p class="cl-small cl-muted">Lower-case letters, digits and dashes. The address is where the app really is: <span class="cl-code">http://</span> (or <span class="cl-code">https://</span>) plus its server and port, and a start page if the app has one (such as <span class="cl-code">/admin/</span>). Tick <b>As its own address</b> for an app that refuses other names or sends you straight back to its address, such as WordPress or Nextcloud: visits reach it as if you had typed its address.</p>
   </div>
 </div>` : '<p class="cl-small cl-muted">Only the administrator can change names.</p>'}
 <div class="cl-box">

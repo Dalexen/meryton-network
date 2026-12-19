@@ -63,10 +63,11 @@ const DONE = {
 function cleanTarget(t) {
   let u;
   try { u = new URL(String(t || '').trim()); } catch { return null; }
-  if ((u.protocol !== 'http:' && u.protocol !== 'https:') || u.username || u.password || (u.pathname !== '/' && u.pathname !== '') || u.search || u.hash) return null;
+  if ((u.protocol !== 'http:' && u.protocol !== 'https:') || u.username || u.password || u.search || u.hash) return null;
   // Not this app's own port 80 (that would go round in circles).
   if (['127.0.0.1', 'localhost', mdns.state.ip].includes(u.hostname) && Number(u.port || 80) === config.PROXY_PORT) return null;
-  return u.origin;
+  // A start page (such as /admin/ for Pi-hole) is kept: the bare name opens it.
+  return u.pathname && u.pathname !== '/' ? u.origin + u.pathname : u.origin;
 }
 
 // Ask the ad blocker about a normal site and an ad server.

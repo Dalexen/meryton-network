@@ -65,7 +65,9 @@ addresses.
 it goes, and whether that app answers (a quick `HEAD /`, 4 seconds at
 most). The administrator can add, change and remove names; changes apply
 at once. An address must be `http://<server>[:port]` or
-`https://<server>[:port]` and can't point back at the proxy itself.
+`https://<server>[:port]`, optionally with a start page
+(`http://192.168.12.147:8800/admin/`), and can't point back at the proxy
+itself.
 
 How a visit is passed on:
 
@@ -80,13 +82,16 @@ How a visit is passed on:
 - An `https://` app is reached over https. Home apps make their own
   certificates, so the certificate isn't checked; the visit stays on the
   home network.
+- With a start page, the bare name (`http://pihole.local/`) is sent there;
+  every other address is passed on as it is.
 - A redirect to the app's own address (or to the name with the app's port)
   comes back as `http://<name>.local/…`, so the visit stays on the name.
 
 The list is kept in `/data/network.json`. At every start, each name in the
 `NAMES` setting that isn't on the list yet is added (noted "From the NAMES
 setting"), so a name can be added from the app's settings without signing
-in. Names already on the list are left as they are.
+in. A name that came from the setting follows it when its address there
+changes; names added on the pages are left as they are.
 
 ## Ad blocking
 
