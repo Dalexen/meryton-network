@@ -32,6 +32,7 @@ const { html, send, redirect } = util;
 
 // Only the administrator uses these pages.
 const auth = signin.create({
+  updates: { repo: 'Dalexen/meryton-network' },
   appName: config.APP_NAME, cookie: 'mn_session', dataDir: config.DATA_DIR, webmailUrl: config.WEBMAIL_URL, accountsUrl: config.ACCOUNTS_URL, appId: 'network', adminOnly: true,
   page: (title, inner) => views.signinPage(title, inner),
   // The first-use screens when Network runs on its own (see lib/signin.js).
